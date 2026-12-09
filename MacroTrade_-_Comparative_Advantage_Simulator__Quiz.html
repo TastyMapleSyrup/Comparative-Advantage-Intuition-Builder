@@ -1,0 +1,1885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MacroTrade | Comparative Advantage & Trade Intuition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#172033',
+                            900: '#0f172a',
+                            950: '#080d1a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom subtle scrollbars and range sliders for crisp fintech/academic look */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 9999px;
+            background: #e2e8f0;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -5px;
+            background-color: #0d9488;
+            height: 16px;
+            width: 16px;
+            border-radius: 9999px;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"].amber-slider::-webkit-slider-thumb {
+            background-color: #d97706;
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-fade-up {
+            animation: fadeSlideUp 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-teal-500 selection:text-white">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Brand -->
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 flex items-center justify-center shadow-inner text-white font-bold text-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold tracking-tight text-lg text-white">MacroTrade</span>
+                        <span class="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-teal-400 border border-slate-700">AP / Intro Macro</span>
+                    </div>
+                    <p class="text-xs text-slate-400 hidden sm:block">Comparative Advantage & Gains from Trade Lab</p>
+                </div>
+            </div>
+
+            <!-- Mode Switcher Tabs -->
+            <nav class="flex bg-slate-850 p-1 rounded-xl border border-slate-800" role="tablist">
+                <button id="tab-quiz" onclick="switchMode('quiz')" role="tab" aria-selected="true"
+                    class="px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 bg-teal-600 text-white shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span>Practice Quiz</span>
+                </button>
+                <button id="tab-sandbox" onclick="switchMode('sandbox')" role="tab" aria-selected="false"
+                    class="px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-300 hover:text-white">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
+                    <span>PPF & Trade Sandbox</span>
+                </button>
+            </nav>
+
+            <!-- Live Stats Pill -->
+            <div class="hidden md:flex items-center gap-4 text-xs">
+                <div class="flex items-center gap-1.5 bg-slate-800/90 px-3 py-1.5 rounded-xl border border-slate-700/80">
+                    <span class="text-slate-400">Accuracy:</span>
+                    <span id="header-accuracy" class="font-mono font-bold text-teal-400">0%</span>
+                    <span id="header-fraction" class="text-slate-500 font-mono">(0/0)</span>
+                </div>
+                <div class="flex items-center gap-1.5 bg-slate-800/90 px-3 py-1.5 rounded-xl border border-slate-700/80">
+                    <span class="text-amber-400">🔥</span>
+                    <span class="text-slate-400">Streak:</span>
+                    <span id="header-streak" class="font-mono font-bold text-amber-400">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- =========================================================
+             VIEW 1: PRACTICE QUIZ & SCENARIO LAB
+             ========================================================= -->
+        <section id="view-quiz" class="space-y-6">
+            
+            <!-- Top Control Bar: Difficulty Filter, Scenario Selector, Procedural Generator & Mastery -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                
+                <!-- Difficulty & Problem Type Filters -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-1">Tier:</span>
+                    <button onclick="setDifficulty('all')" data-diff="all" class="diff-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white transition">All Tiers</button>
+                    <button onclick="setDifficulty('beginner')" data-diff="beginner" class="diff-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">1. Foundations</button>
+                    <button onclick="setDifficulty('intermediate')" data-diff="intermediate" class="diff-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">2. Opportunity Cost</button>
+                    <button onclick="setDifficulty('advanced')" data-diff="advanced" class="diff-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">3. Terms of Trade</button>
+                </div>
+
+                <!-- Procedural Generator & Scenario Picker -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="openCheatSheet()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>Cheat Sheet (OOO / IOU)</span>
+                    </button>
+
+                    <button onclick="generateRandomScenario(true)" class="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white shadow-sm transition flex items-center gap-1.5 active:scale-[0.99]">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        <span>Generate Random Scenario</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Mastery Strip -->
+            <div class="grid grid-cols-3 gap-2 md:hidden">
+                <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-center">
+                    <div class="text-[10px] uppercase text-slate-400 font-semibold">Accuracy</div>
+                    <div id="mobile-accuracy" class="font-mono font-bold text-sm text-teal-600">0%</div>
+                </div>
+                <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-center">
+                    <div class="text-[10px] uppercase text-slate-400 font-semibold">Streak</div>
+                    <div id="mobile-streak" class="font-mono font-bold text-sm text-amber-600">0 🔥</div>
+                </div>
+                <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-center">
+                    <div class="text-[10px] uppercase text-slate-400 font-semibold">Solved</div>
+                    <div id="mobile-solved" class="font-mono font-bold text-sm text-slate-800">0</div>
+                </div>
+            </div>
+
+            <!-- Main 2-Column Workspace -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- LEFT COLUMN (5 cols): Scenario Context, Production Matrix & Mini PPF Slope Visualizer -->
+                <div class="lg:col-span-5 space-y-5">
+                    
+                    <!-- Scenario Card -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="bg-slate-900 px-5 py-3.5 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span id="scenario-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider bg-teal-500/20 text-teal-300 border border-teal-500/30">
+                                    Output Problem
+                                </span>
+                                <span id="scenario-id-label" class="text-xs font-mono text-slate-400">Scenario #1</span>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <button onclick="prevScenario()" title="Previous Scenario" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                                </button>
+                                <button onclick="nextScenario()" title="Next Scenario" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="p-5 space-y-4">
+                            <div>
+                                <h2 id="scenario-title" class="text-lg font-bold text-slate-900">Northland vs. Southland: Wheat & Cloth</h2>
+                                <p id="scenario-desc" class="text-sm text-slate-600 mt-1 leading-relaxed">
+                                    The table below shows the maximum units of Wheat or Cloth each nation can produce per worker in one day.
+                                </p>
+                            </div>
+
+                            <!-- Production Matrix Table -->
+                            <div class="rounded-xl border border-slate-200 overflow-hidden bg-slate-50/50">
+                                <div class="bg-slate-100/80 px-3.5 py-2 border-b border-slate-200 flex items-center justify-between">
+                                    <span id="table-metric-label" class="text-xs font-semibold text-slate-700">Units Produced per Day (Output)</span>
+                                    <span id="table-hint-pill" class="text-[11px] font-mono text-teal-700 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">Higher = More Productive</span>
+                                </div>
+                                <table class="w-full text-sm text-left">
+                                    <thead>
+                                        <tr class="border-b border-slate-200 bg-white text-slate-500 text-xs uppercase tracking-wider">
+                                            <th class="py-2.5 px-4 font-semibold">Country</th>
+                                            <th id="th-good-x" class="py-2.5 px-4 font-bold text-teal-700 text-right">Wheat</th>
+                                            <th id="th-good-y" class="py-2.5 px-4 font-bold text-amber-700 text-right">Cloth</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-200 bg-white font-mono">
+                                        <tr>
+                                            <td class="py-3 px-4 font-sans font-semibold text-slate-800 flex items-center gap-2">
+                                                <span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span>
+                                                <span id="td-country-a">Northland</span>
+                                            </td>
+                                            <td id="td-ax" class="py-3 px-4 text-right font-bold text-slate-900 text-base">20</td>
+                                            <td id="td-ay" class="py-3 px-4 text-right font-bold text-slate-900 text-base">10</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-3 px-4 font-sans font-semibold text-slate-800 flex items-center gap-2">
+                                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                                                <span id="td-country-b">Southland</span>
+                                            </td>
+                                            <td id="td-bx" class="py-3 px-4 text-right font-bold text-slate-900 text-base">8</td>
+                                            <td id="td-by" class="py-3 px-4 text-right font-bold text-slate-900 text-base">16</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Mini Geometric Slope Visualizer -->
+                            <div class="pt-1">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
+                                        <svg class="w-3.5 h-3.5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4"/></svg>
+                                        PPF Trade-Off Geometry (1 Resource Unit)
+                                    </span>
+                                    <span class="text-[11px] text-slate-400">Slope = Opp. Cost of X</span>
+                                </div>
+                                <div class="relative w-full h-44 bg-slate-900 rounded-xl p-2 border border-slate-800">
+                                    <canvas id="quiz-ppf-canvas" class="w-full h-full block"></canvas>
+                                </div>
+                                <div class="flex items-center justify-center gap-5 mt-2 text-xs text-slate-600">
+                                    <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-teal-400 inline-block"></span><span id="legend-a">Northland PPF</span></span>
+                                    <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-amber-400 inline-block"></span><span id="legend-b">Southland PPF</span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mastery Breakdown Card -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Concept Mastery Tracker</h3>
+                            <button onclick="resetProgress()" class="text-[11px] text-slate-400 hover:text-rose-600 transition">Reset Stats</button>
+                        </div>
+                        <div class="space-y-2.5 text-xs">
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="font-medium text-slate-700">Output Problems (OOO)</span>
+                                    <span id="stat-output-text" class="font-mono text-slate-500">0/0</span>
+                                </div>
+                                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                                    <div id="stat-output-bar" class="bg-teal-500 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="font-medium text-slate-700">Input Problems (IOU)</span>
+                                    <span id="stat-input-text" class="font-mono text-slate-500">0/0</span>
+                                </div>
+                                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                                    <div id="stat-input-bar" class="bg-indigo-500 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="font-medium text-slate-700">Terms of Trade & Surplus</span>
+                                    <span id="stat-tot-text" class="font-mono text-slate-500">0/0</span>
+                                </div>
+                                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                                    <div id="stat-tot-bar" class="bg-amber-500 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN (7 cols): Multi-Step Question Engine & Step-by-Step Intuition Feedback -->
+                <div class="lg:col-span-7 space-y-5">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                        
+                        <!-- Step Progress Indicator -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+                            <div class="flex items-center gap-2">
+                                <span id="step-pill" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-mono text-xs font-bold">
+                                    Step 1 of 4
+                                </span>
+                                <span id="question-category-tag" class="text-xs font-semibold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-lg">
+                                    Opportunity Cost
+                                </span>
+                            </div>
+
+                            <!-- Step Dots -->
+                            <div id="step-dots" class="flex items-center gap-1.5">
+                                <!-- Injected dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Question Prompt -->
+                        <div class="mb-6">
+                            <h3 id="question-text" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
+                                What is Northland's opportunity cost of producing 1 unit of Wheat?
+                            </h3>
+                            <p id="question-subhint" class="text-xs text-slate-500 mt-1.5 flex items-center gap-1.5">
+                                <span class="inline-block px-1.5 py-0.5 bg-slate-100 rounded font-mono text-[10px] border border-slate-200">Keys 1–4</span>
+                                <span>Select an answer below or press number keys 1–4.</span>
+                            </p>
+                        </div>
+
+                        <!-- Options Grid -->
+                        <div id="options-container" class="space-y-3">
+                            <!-- Options rendered dynamically -->
+                        </div>
+
+                        <!-- Intuition & Formula Breakdown Box (Revealed after answer) -->
+                        <div id="feedback-panel" class="hidden mt-6 rounded-2xl border p-5 animate-fade-up">
+                            <div class="flex items-start gap-3">
+                                <div id="feedback-icon" class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5 font-bold text-lg">
+                                    ✓
+                                </div>
+                                <div class="flex-1 space-y-3">
+                                    <div>
+                                        <h4 id="feedback-heading" class="font-bold text-base">Spot on!</h4>
+                                        <p id="feedback-summary" class="text-sm mt-0.5 leading-relaxed"></p>
+                                    </div>
+
+                                    <!-- Formula Math Box -->
+                                    <div class="bg-white/90 rounded-xl p-3.5 border border-slate-200/80 space-y-2">
+                                        <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 font-bold">Step-by-Step Math Breakdown</div>
+                                        <div id="feedback-math" class="text-xs sm:text-sm font-mono text-slate-800 space-y-1"></div>
+                                    </div>
+
+                                    <!-- Visual Opportunity Cost Comparison Bars -->
+                                    <div id="feedback-bars-container" class="bg-white/90 rounded-xl p-3.5 border border-slate-200/80">
+                                        <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 font-bold mb-2">Opportunity Cost Comparison (Lower Cost = Comparative Advantage)</div>
+                                        <div id="feedback-bars" class="space-y-2.5 text-xs"></div>
+                                    </div>
+
+                                    <!-- Economic Intuition Takeaway -->
+                                    <div class="flex items-start gap-2 text-xs sm:text-sm bg-slate-900 text-slate-100 p-3.5 rounded-xl">
+                                        <span class="text-amber-400 text-base leading-none">💡</span>
+                                        <div>
+                                            <span class="font-bold text-amber-300">Economic Intuition: </span>
+                                            <span id="feedback-intuition" class="text-slate-200"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Next Action Footer -->
+                            <div class="mt-5 pt-4 border-t border-slate-200/60 flex flex-wrap items-center justify-between gap-3">
+                                <button onclick="loadCurrentScenarioIntoSandbox()" class="text-xs font-semibold text-teal-700 hover:text-teal-900 flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-teal-200 hover:bg-teal-50 transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                                    <span>Simulate This Scenario in Sandbox</span>
+                                </button>
+
+                                <button id="next-question-btn" onclick="advanceQuestion()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shadow-sm transition flex items-center gap-2 ml-auto">
+                                    <span id="next-btn-label">Next Question</span>
+                                    <kbd class="px-1.5 py-0.5 text-[10px] font-mono bg-slate-700 text-slate-300 rounded">Enter ↵</kbd>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 2: INTERACTIVE PPF & TRADE SANDBOX
+             ========================================================= -->
+        <section id="view-sandbox" class="hidden space-y-6 animate-fade-up">
+            
+            <!-- Sandbox Header Banner -->
+            <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30 text-xs font-mono mb-2">
+                        Interactive Trade Lab
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold">PPF & Consumption Possibilities Frontier (CPF) Simulator</h2>
+                    <p class="text-sm text-slate-300 mt-1 max-w-2xl">
+                        Adjust maximum output capacities and slide the <span class="text-amber-400 font-semibold">Terms of Trade</span> to watch how specialization pushes both countries' Consumption Possibilities Frontiers (dashed lines) outside their domestic limits!
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-2 shrink-0">
+                    <button onclick="setSandboxPreset('classic')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold border border-slate-700 transition">Preset: Classic Split</button>
+                    <button onclick="setSandboxPreset('absolute')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold border border-slate-700 transition">Preset: One Nation Dominates Both</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Sandbox Controls (5 cols) -->
+                <div class="lg:col-span-5 space-y-5">
+                    
+                    <!-- Country A Capacities -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-teal-500"></span>
+                                <h3 class="font-bold text-slate-900" id="sb-name-a">Country A (Northland)</h3>
+                            </div>
+                            <span id="sb-oc-a" class="text-xs font-mono bg-teal-50 text-teal-800 px-2.5 py-1 rounded-lg border border-teal-200">
+                                1 X = 0.50 Y
+                            </span>
+                        </div>
+
+                        <div class="space-y-3">
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span class="text-slate-600">Max <span class="sb-label-x">Good X</span> Output</span>
+                                    <span id="sb-val-ax" class="font-mono text-teal-700 font-bold">40</span>
+                                </div>
+                                <input type="range" id="sb-slider-ax" min="1" max="100" step="1" value="40" oninput="updateSandbox()" class="w-full">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span class="text-slate-600">Max <span class="sb-label-y">Good Y</span> Output</span>
+                                    <span id="sb-val-ay" class="font-mono text-teal-700 font-bold">20</span>
+                                </div>
+                                <input type="range" id="sb-slider-ay" min="1" max="100" step="1" value="20" oninput="updateSandbox()" class="w-full">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Country B Capacities -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                                <h3 class="font-bold text-slate-900" id="sb-name-b">Country B (Southland)</h3>
+                            </div>
+                            <span id="sb-oc-b" class="text-xs font-mono bg-amber-50 text-amber-800 px-2.5 py-1 rounded-lg border border-amber-200">
+                                1 X = 2.00 Y
+                            </span>
+                        </div>
+
+                        <div class="space-y-3">
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span class="text-slate-600">Max <span class="sb-label-x">Good X</span> Output</span>
+                                    <span id="sb-val-bx" class="font-mono text-amber-700 font-bold">20</span>
+                                </div>
+                                <input type="range" id="sb-slider-bx" min="1" max="100" step="1" value="20" oninput="updateSandbox()" class="w-full amber-slider">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span class="text-slate-600">Max <span class="sb-label-y">Good Y</span> Output</span>
+                                    <span id="sb-val-by" class="font-mono text-amber-700 font-bold">40</span>
+                                </div>
+                                <input type="range" id="sb-slider-by" min="1" max="100" step="1" value="40" oninput="updateSandbox()" class="w-full amber-slider">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Terms of Trade Slider -->
+                    <div class="bg-slate-900 text-white rounded-2xl border border-slate-800 p-5 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-sm uppercase tracking-wider text-teal-400">Terms of Trade Negotiator</h3>
+                            <span id="sb-tot-status" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                                Mutually Beneficial ✓
+                            </span>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-baseline mb-2">
+                                <span class="text-xs text-slate-300">Exchange Rate (1 <span class="sb-label-x">Good X</span> for):</span>
+                                <span class="font-mono text-lg font-extrabold text-amber-400"><span id="sb-tot-val">1.00</span> <span class="sb-label-y text-xs font-normal text-slate-300">Good Y</span></span>
+                            </div>
+                            <input type="range" id="sb-slider-tot" min="0.05" max="10.0" step="0.05" value="1.0" oninput="updateSandbox()" class="w-full">
+                            <div class="flex justify-between text-[11px] font-mono text-slate-400 mt-1.5">
+                                <span id="sb-min-oc">Min OC: 0.50</span>
+                                <span class="text-slate-300">Sweet Spot Zone</span>
+                                <span id="sb-max-oc">Max OC: 2.00</span>
+                            </div>
+                        </div>
+
+                        <!-- Live Analysis Box -->
+                        <div id="sb-analysis-box" class="bg-slate-850 rounded-xl p-3.5 border border-slate-700/80 text-xs space-y-2 leading-relaxed text-slate-200">
+                            <!-- Filled dynamically -->
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Sandbox Dual PPF / CPF Charts (7 cols) -->
+                <div class="lg:col-span-7 space-y-5">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h3 class="font-bold text-slate-900">Production vs. Consumption Possibilities</h3>
+                                <p class="text-xs text-slate-500">Solid = Domestic PPF (Autarky) &bull; Dashed = Post-Trade CPF</p>
+                            </div>
+                            <div class="flex items-center gap-4 text-xs font-medium">
+                                <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 bg-slate-800 inline-block"></span> Domestic PPF</span>
+                                <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 border-t-2 border-dashed border-emerald-500 inline-block"></span> Post-Trade CPF</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Country A Chart -->
+                            <div class="bg-slate-950 rounded-xl p-3 border border-slate-800">
+                                <div class="flex items-center justify-between mb-2 px-1">
+                                    <span class="text-xs font-bold text-teal-400" id="chart-title-a">Country A</span>
+                                    <span class="text-[11px] font-mono text-slate-400" id="chart-spec-a">Specializes in X</span>
+                                </div>
+                                <div class="relative w-full h-64">
+                                    <canvas id="sb-canvas-a" class="w-full h-full block"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- Country B Chart -->
+                            <div class="bg-slate-950 rounded-xl p-3 border border-slate-800">
+                                <div class="flex items-center justify-between mb-2 px-1">
+                                    <span class="text-xs font-bold text-amber-400" id="chart-title-b">Country B</span>
+                                    <span class="text-[11px] font-mono text-slate-400" id="chart-spec-b">Specializes in Y</span>
+                                </div>
+                                <div class="relative w-full h-64">
+                                    <canvas id="sb-canvas-b" class="w-full h-full block"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Gains from Trade Numerical Proof -->
+                        <div class="mt-4 bg-slate-50 rounded-xl p-4 border border-slate-200">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">World Total Output: Autarky (50/50 Split) vs. Complete Specialization</h4>
+                            <div id="sb-world-gains" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                                <!-- Injected dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Cheat Sheet Modal (OOO / IOU Intuition Reference) -->
+    <div id="cheatsheet-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full border border-slate-200 shadow-2xl overflow-hidden animate-fade-up">
+            <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-amber-400 text-lg">🧭</span>
+                    <h3 class="font-bold text-lg">Macroeconomics Quick-Intuition Guide</h3>
+                </div>
+                <button onclick="closeCheatSheet()" class="text-slate-400 hover:text-white p-1 rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-4 text-sm text-slate-700 max-h-[80vh] overflow-y-auto">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-xl bg-teal-50 border border-teal-200">
+                        <div class="font-mono text-xs font-bold text-teal-800 uppercase mb-1">1. Output Problems (OOO)</div>
+                        <div class="font-bold text-slate-900 mb-1">"Other Goes Over"</div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Table shows <strong>units produced</strong> (cars, bushels, apps).<br>
+                            • <strong>Absolute Adv:</strong> Bigger number.<br>
+                            • <strong>Opp. Cost of X:</strong> <code class="bg-white px-1 py-0.5 rounded border">Max Y / Max X</code>
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200">
+                        <div class="font-mono text-xs font-bold text-indigo-800 uppercase mb-1">2. Input Problems (IOU)</div>
+                        <div class="font-bold text-slate-900 mb-1">"It Goes Under"</div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Table shows <strong>resources used</strong> (hours, acres, workers).<br>
+                            • <strong>Absolute Adv:</strong> Smaller number (faster/cheaper).<br>
+                            • <strong>Opp. Cost of X:</strong> <code class="bg-white px-1 py-0.5 rounded border">Hours for X / Hours for Y</code>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-1.5">
+                    <div class="font-bold text-amber-900">3. Golden Rule of Terms of Trade</div>
+                    <p class="text-xs text-amber-900/90 leading-relaxed">
+                        For trade to benefit <strong>both</strong> countries, the price of Good X (in terms of Good Y) must fall strictly <strong>between</strong> the two nations' opportunity costs of producing Good X:
+                    </p>
+                    <div class="font-mono text-xs bg-white p-2.5 rounded-lg border border-amber-200 text-center font-bold text-slate-800">
+                        Seller's Opp. Cost of X &lt; Terms of Trade Price of X &lt; Buyer's Opp. Cost of X
+                    </div>
+                </div>
+
+                <div class="text-xs text-slate-500">
+                    <strong>Key Insight:</strong> A country can have an <em>Absolute Advantage</em> in both goods, or neither good—but it is mathematically impossible to have a <em>Comparative Advantage</em> in both goods (unless opportunity costs are identical).
+                </div>
+            </div>
+            <div class="bg-slate-50 px-6 py-3 border-t border-slate-200 flex justify-end">
+                <button onclick="closeCheatSheet()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition">Got It</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ============================================================================
+           1. BUILT-IN MACROECONOMICS SCENARIO BANK (12 Classic & Diverse Scenarios)
+           ============================================================================ */
+        const BUILT_IN_SCENARIOS = [
+            {
+                id: 'B1',
+                difficulty: 'beginner',
+                type: 'output',
+                title: 'Northland vs. Southland: Wheat & Cloth',
+                description: 'Maximum units of Wheat or Cloth produced per worker in a single day.',
+                countryA: 'Northland',
+                countryB: 'Southland',
+                goodX: 'Wheat',
+                goodY: 'Cloth',
+                unitLabel: 'tons/day',
+                valAX: 20, valAY: 10,
+                valBX: 8,  valBY: 16
+            },
+            {
+                id: 'B2',
+                difficulty: 'beginner',
+                type: 'output',
+                title: 'Siliconia vs. Beanland: Microchips & Coffee',
+                description: 'Output produced per 100 labor hours in each economy.',
+                countryA: 'Siliconia',
+                countryB: 'Beanland',
+                goodX: 'Microchips',
+                goodY: 'Coffee',
+                unitLabel: 'crates/100h',
+                valAX: 50, valAY: 25,
+                valBX: 10, valBY: 40
+            },
+            {
+                id: 'B3',
+                difficulty: 'beginner',
+                type: 'input',
+                title: 'Alpha vs. Beta: Hours per Car or Tractor',
+                description: 'Labor hours required to assemble 1 Car or 1 Tractor.',
+                countryA: 'Alpha',
+                countryB: 'Beta',
+                goodX: 'Cars',
+                goodY: 'Tractors',
+                unitLabel: 'hours/unit',
+                valAX: 10, valAY: 20,
+                valBX: 15, valBY: 15
+            },
+            {
+                id: 'B4',
+                difficulty: 'beginner',
+                type: 'output',
+                title: 'Absolute Dominance Paradox: US vs. Mexico',
+                description: 'Daily production capacity per factory shift for Aircraft and Avocados.',
+                countryA: 'United States',
+                countryB: 'Mexico',
+                goodX: 'Aircraft',
+                goodY: 'Avocados',
+                unitLabel: 'units/shift',
+                valAX: 12, valAY: 24,
+                valBX: 2,  valBY: 12
+            },
+            {
+                id: 'I1',
+                difficulty: 'intermediate',
+                type: 'input',
+                title: 'Germany vs. Brazil: Hours per Turbine or Ton of Soy',
+                description: 'Number of worker-hours needed to produce 1 unit of each good.',
+                countryA: 'Germany',
+                countryB: 'Brazil',
+                goodX: 'Turbines',
+                goodY: 'Soybeans',
+                unitLabel: 'hours/unit',
+                valAX: 40, valAY: 10,
+                valBX: 60, valBY: 5
+            },
+            {
+                id: 'I2',
+                difficulty: 'intermediate',
+                type: 'output',
+                title: 'Japan vs. Canada: Robotics & Lumber',
+                description: 'Annual output (in thousands of units) per million workers.',
+                countryA: 'Japan',
+                countryB: 'Canada',
+                goodX: 'Robots',
+                goodY: 'Lumber',
+                unitLabel: 'k units/yr',
+                valAX: 30, valAY: 15,
+                valBX: 12, valBY: 36
+            },
+            {
+                id: 'I3',
+                difficulty: 'intermediate',
+                type: 'input',
+                title: 'Acres of Land Required: Farmia vs. Pastoria',
+                description: 'Acres of arable land needed to harvest 1 ton of Corn or 1 ton of Wool.',
+                countryA: 'Farmia',
+                countryB: 'Pastoria',
+                goodX: 'Corn',
+                goodY: 'Wool',
+                unitLabel: 'acres/ton',
+                valAX: 4, valAY: 8,
+                valBX: 6, valBY: 3
+            },
+            {
+                id: 'I4',
+                difficulty: 'intermediate',
+                type: 'output',
+                title: 'David Ricardo’s Classic: England vs. Portugal',
+                description: 'Bolts of Cloth or Barrels of Wine produced per labor-year.',
+                countryA: 'England',
+                countryB: 'Portugal',
+                goodX: 'Cloth',
+                goodY: 'Wine',
+                unitLabel: 'units/yr',
+                valAX: 10, valAY: 8,
+                valBX: 15, valBY: 30
+            },
+            {
+                id: 'A1',
+                difficulty: 'advanced',
+                type: 'output',
+                title: 'High-Tech Trade: Taiwan vs. Vietnam',
+                description: 'Units produced per billion dollars of capital investment.',
+                countryA: 'Taiwan',
+                countryB: 'Vietnam',
+                goodX: 'Semiconductors',
+                goodY: 'Textiles',
+                unitLabel: 'batches/$B',
+                valAX: 24, valAY: 12,
+                valBX: 6,  valBY: 18
+            },
+            {
+                id: 'A2',
+                difficulty: 'advanced',
+                type: 'input',
+                title: 'Time-Cost Trade-Off: Switzerland vs. India',
+                description: 'Engineer-hours needed to build 1 Precision Watch or 1 Software Module.',
+                countryA: 'Switzerland',
+                countryB: 'India',
+                goodX: 'Watches',
+                goodY: 'Software',
+                unitLabel: 'hours/unit',
+                valAX: 12, valAY: 24,
+                valBX: 18, valBY: 9
+            },
+            {
+                id: 'A3',
+                difficulty: 'advanced',
+                type: 'output',
+                title: 'Energy & Manufacturing: Norway vs. Poland',
+                description: 'Output per 1,000 workers in Clean Hydrogen and Steel.',
+                countryA: 'Norway',
+                countryB: 'Poland',
+                goodX: 'Hydrogen',
+                goodY: 'Steel',
+                unitLabel: 'tons/1k workers',
+                valAX: 45, valAY: 15,
+                valBX: 20, valBY: 40
+            },
+            {
+                id: 'A4',
+                difficulty: 'advanced',
+                type: 'input',
+                title: 'Resource Scarcity: Aridia vs. Aquaria',
+                description: 'Megaliters of fresh water required to produce 1 ton of Solar Glass or Almonds.',
+                countryA: 'Aridia',
+                countryB: 'Aquaria',
+                goodX: 'Solar Glass',
+                goodY: 'Almonds',
+                unitLabel: 'ML/ton',
+                valAX: 5, valAY: 20,
+                valBX: 10, valBY: 10
+            }
+        ];
+
+        /* ============================================================================
+           2. APPLICATION STATE
+           ============================================================================ */
+        let state = {
+            mode: 'quiz', // 'quiz' | 'sandbox'
+            difficultyFilter: 'all',
+            scenarios: [...BUILT_IN_SCENARIOS],
+            currentScenarioIndex: 0,
+            currentStepIndex: 0,
+            questionsForCurrentScenario: [],
+            answeredCurrentStep: false,
+            selectedOptionIndex: null,
+            stats: {
+                totalAnswered: 0,
+                totalCorrect: 0,
+                streak: 0,
+                outputAnswered: 0,
+                outputCorrect: 0,
+                inputAnswered: 0,
+                inputCorrect: 0,
+                totAnswered: 0,
+                totCorrect: 0
+            },
+            sandbox: {
+                countryA: 'Northland',
+                countryB: 'Southland',
+                goodX: 'Wheat',
+                goodY: 'Cloth',
+                ax: 40,
+                ay: 20,
+                bx: 20,
+                by: 40,
+                tot: 1.0
+            }
+        };
+
+        /* ============================================================================
+           3. CORE ECONOMIC MATH ENGINE (Exact Fractions & Decimals)
+           ============================================================================ */
+        function gcd(a, b) {
+            a = Math.round(Math.abs(a));
+            b = Math.round(Math.abs(b));
+            while (b) {
+                let t = b;
+                b = a % b;
+                a = t;
+            }
+            return a || 1;
+        }
+
+        function formatRatio(num, den) {
+            const divisor = gcd(num, den);
+            const n = num / divisor;
+            const d = den / divisor;
+            const dec = (num / den);
+            const decStr = Number.isInteger(dec) ? dec.toString() : dec.toFixed(2).replace(/\.00$/, '');
+            if (d === 1) return `${n}`;
+            return `${n}/${d} (${decStr})`;
+        }
+
+        function formatShortFrac(num, den) {
+            const divisor = gcd(num, den);
+            const n = num / divisor;
+            const d = den / divisor;
+            if (d === 1) return `${n}`;
+            return `${n}/${d}`;
+        }
+
+        /**
+         * Computes all comparative & absolute advantage metrics for a scenario
+         */
+        function analyzeScenario(s) {
+            const isOutput = s.type === 'output';
+
+            // Opportunity cost of 1 unit of Good X in terms of Good Y:
+            // Output: Other Goes Over => valY / valX
+            // Input:  It Goes Under   => valX / valY
+            const ocAX_num = isOutput ? s.valAY : s.valAX;
+            const ocAX_den = isOutput ? s.valAX : s.valAY;
+            const ocAX = ocAX_num / ocAX_den;
+
+            const ocBX_num = isOutput ? s.valBY : s.valBX;
+            const ocBX_den = isOutput ? s.valBX : s.valBY;
+            const ocBX = ocBX_num / ocBX_den;
+
+            // Opportunity cost of 1 unit of Good Y in terms of Good X (reciprocals)
+            const ocAY_num = ocAX_den;
+            const ocAY_den = ocAX_num;
+            const ocAY = ocAY_num / ocAY_den;
+
+            const ocBY_num = ocBX_den;
+            const ocBY_den = ocBX_num;
+            const ocBY = ocBY_num / ocBY_den;
+
+            // Absolute Advantage:
+            // Output: higher number wins; Input: lower number wins
+            let absAdvX = 'Neither (Tie)';
+            if (s.valAX !== s.valBX) {
+                absAdvX = isOutput ? (s.valAX > s.valBX ? s.countryA : s.countryB)
+                                   : (s.valAX < s.valBX ? s.countryA : s.countryB);
+            }
+
+            let absAdvY = 'Neither (Tie)';
+            if (s.valAY !== s.valBY) {
+                absAdvY = isOutput ? (s.valAY > s.valBY ? s.countryA : s.countryB)
+                                   : (s.valAY < s.valBY ? s.countryA : s.countryB);
+            }
+
+            // Comparative Advantage: lower opportunity cost wins
+            const compAdvX = ocAX < ocBX ? s.countryA : s.countryB;
+            const compAdvY = ocAY < ocBY ? s.countryA : s.countryB;
+
+            const minOCX = Math.min(ocAX, ocBX);
+            const maxOCX = Math.max(ocAX, ocBX);
+
+            // Normalized 1-unit-of-resource max outputs for drawing mini PPF
+            const maxNormAX = isOutput ? s.valAX : (100 / s.valAX);
+            const maxNormAY = isOutput ? s.valAY : (100 / s.valAY);
+            const maxNormBX = isOutput ? s.valBX : (100 / s.valBX);
+            const maxNormBY = isOutput ? s.valBY : (100 / s.valBY);
+
+            return {
+                isOutput,
+                ocAX, ocAX_num, ocAX_den,
+                ocBX, ocBX_num, ocBX_den,
+                ocAY, ocAY_num, ocAY_den,
+                ocBY, ocBY_num, ocBY_den,
+                absAdvX, absAdvY,
+                compAdvX, compAdvY,
+                minOCX, maxOCX,
+                maxNormAX, maxNormAY, maxNormBX, maxNormBY
+            };
+        }
+
+        /* ============================================================================
+           4. MULTI-STEP QUESTION GENERATOR FOR ANY SCENARIO
+           ============================================================================ */
+        function buildQuestionsForScenario(s) {
+            const a = analyzeScenario(s);
+            const questions = [];
+
+            // --- QUESTION 1: Opportunity Cost of Good X for Country A ---
+            const correctOC_A = `${formatRatio(a.ocAX_num, a.ocAX_den)} units of ${s.goodY}`;
+            const wrongRecip_A = `${formatRatio(a.ocAY_num, a.ocAY_den)} units of ${s.goodY}`;
+            const wrongDiff_A = `${Math.abs(s.valAY - s.valAX) || s.valAY + 2} units of ${s.goodY}`;
+            const wrongOtherCountry_A = `${formatRatio(a.ocBX_num, a.ocBX_den)} units of ${s.goodY}`;
+
+            const q1Options = deduplicateOptions([
+                { text: correctOC_A, isCorrect: true },
+                { text: wrongRecip_A, isCorrect: false },
+                { text: wrongDiff_A, isCorrect: false },
+                { text: wrongOtherCountry_A, isCorrect: false }
+            ], s.goodY);
+
+            questions.push({
+                category: 'Opportunity Cost',
+                prompt: `What is ${s.countryA}'s opportunity cost of producing 1 unit of ${s.goodX}?`,
+                options: q1Options,
+                mathLines: a.isOutput ? [
+                    `Problem Type: OUTPUT ("Other Goes Over")`,
+                    `Opp. Cost of 1 ${s.goodX} = Max ${s.goodY} ÷ Max ${s.goodX}`,
+                    `${s.countryA}: ${s.valAY} ${s.goodY} ÷ ${s.valAX} ${s.goodX} = ${formatRatio(a.ocAX_num, a.ocAX_den)} ${s.goodY}`
+                ] : [
+                    `Problem Type: INPUT ("It Goes Under")`,
+                    `Opp. Cost of 1 ${s.goodX} = Resource for ${s.goodX} ÷ Resource for ${s.goodY}`,
+                    `${s.countryA}: ${s.valAX} ${s.unitLabel} ÷ ${s.valAY} ${s.unitLabel} = ${formatRatio(a.ocAX_num, a.ocAX_den)} ${s.goodY}`
+                ],
+                intuition: a.isOutput
+                    ? `To produce ${s.valAX} ${s.goodX}, ${s.countryA} gives up making ${s.valAY} ${s.goodY}. Dividing what is sacrificed (${s.valAY}) by what is gained (${s.valAX}) gives the per-unit trade-off.`
+                    : `Each unit of ${s.goodX} ties up ${s.valAX} resource units. That same time/land could have produced ${s.valAX}/${s.valAY} units of ${s.goodY}.`
+            });
+
+            // --- QUESTION 2: Absolute Advantage ---
+            const q2Options = [
+                { text: `${s.countryA} has Absolute Advantage in ${s.goodX}`, isCorrect: a.absAdvX === s.countryA },
+                { text: `${s.countryB} has Absolute Advantage in ${s.goodX}`, isCorrect: a.absAdvX === s.countryB },
+                { text: `Neither country has Absolute Advantage in ${s.goodX} (Tie)`, isCorrect: a.absAdvX === 'Neither (Tie)' },
+                { text: `Cannot be determined without world prices`, isCorrect: false }
+            ];
+
+            questions.push({
+                category: 'Absolute Advantage',
+                prompt: `Which country holds the Absolute Advantage in producing ${s.goodX}?`,
+                options: q2Options,
+                mathLines: a.isOutput ? [
+                    `Output Rule: Higher output per resource = Absolute Advantage`,
+                    `${s.countryA}: ${s.valAX} ${s.goodX} vs. ${s.countryB}: ${s.valBX} ${s.goodX}`,
+                    `Winner in ${s.goodX}: ${a.absAdvX}`
+                ] : [
+                    `Input Rule: Fewer resources used per unit = Absolute Advantage`,
+                    `${s.countryA}: ${s.valAX} ${s.unitLabel} vs. ${s.countryB}: ${s.valBX} ${s.unitLabel}`,
+                    `Winner in ${s.goodX}: ${a.absAdvX}`
+                ],
+                intuition: a.isOutput
+                    ? `Absolute advantage simply measures raw productivity—who produces a larger volume of ${s.goodX} using the same resources.`
+                    : `In an input table, lower numbers mean higher efficiency! Using fewer hours or acres to produce 1 unit of ${s.goodX} gives the absolute advantage.`
+            });
+
+            // --- QUESTION 3: Comparative Advantage & Specialization ---
+            const correctCompText = `${a.compAdvX} should specialize in ${s.goodX}; ${a.compAdvY} should specialize in ${s.goodY}`;
+            const swappedCompText = `${a.compAdvY} should specialize in ${s.goodX}; ${a.compAdvX} should specialize in ${s.goodY}`;
+            const bothAText = `${s.countryA} should specialize in both ${s.goodX} and ${s.goodY}`;
+            const bothBText = `${s.countryB} should specialize in both ${s.goodX} and ${s.goodY}`;
+
+            questions.push({
+                category: 'Comparative Advantage',
+                prompt: `Based on opportunity costs, how should ${s.countryA} and ${s.countryB} specialize?`,
+                options: shuffleArray([
+                    { text: correctCompText, isCorrect: true },
+                    { text: swappedCompText, isCorrect: false },
+                    { text: bothAText, isCorrect: false },
+                    { text: bothBText, isCorrect: false }
+                ]),
+                mathLines: [
+                    `${s.countryA} Opp. Cost of 1 ${s.goodX} = ${formatRatio(a.ocAX_num, a.ocAX_den)} ${s.goodY}`,
+                    `${s.countryB} Opp. Cost of 1 ${s.goodX} = ${formatRatio(a.ocBX_num, a.ocBX_den)} ${s.goodY}`,
+                    `Lower Opp. Cost in ${s.goodX}: ${a.compAdvX} (${formatShortFrac(a.compAdvX === s.countryA ? a.ocAX_num : a.ocBX_num, a.compAdvX === s.countryA ? a.ocAX_den : a.ocBX_den)} < ${formatShortFrac(a.compAdvX === s.countryA ? a.ocBX_num : a.ocAX_num, a.compAdvX === s.countryA ? a.ocBX_den : a.ocAX_den)})`
+                ],
+                intuition: `${a.compAdvX} gives up fewer units of ${s.goodY} to make ${s.goodX}, while ${a.compAdvY} gives up fewer units of ${s.goodX} to make ${s.goodY}. Specializing by lowest opportunity cost maximizes combined world output.`
+            });
+
+            // --- QUESTION 4: Mutually Beneficial Terms of Trade ---
+            const midTOT = (a.minOCX + a.maxOCX) / 2;
+            const tooLowTOT = +(a.minOCX * 0.65).toFixed(2);
+            const tooHighTOT = +(a.maxOCX * 1.35).toFixed(2);
+            const boundaryTOT = +a.minOCX.toFixed(2);
+
+            const formatTOT = (val) => {
+                const clean = Number.isInteger(val) ? val : parseFloat(val.toFixed(2));
+                return `1 unit of ${s.goodX} for ${clean} units of ${s.goodY}`;
+            };
+
+            questions.push({
+                category: 'Terms of Trade',
+                isTOT: true,
+                prompt: `Which Terms of Trade would allow BOTH ${s.countryA} and ${s.countryB} to gain from trade?`,
+                options: shuffleArray([
+                    { text: formatTOT(midTOT), isCorrect: true },
+                    { text: formatTOT(tooLowTOT), isCorrect: false },
+                    { text: formatTOT(tooHighTOT), isCorrect: false },
+                    { text: `${formatTOT(boundaryTOT)} (exact domestic cost of ${a.compAdvX})`, isCorrect: false }
+                ]),
+                mathLines: [
+                    `${a.compAdvX} exports ${s.goodX} (requires > ${formatShortFrac(a.compAdvX === s.countryA ? a.ocAX_num : a.ocBX_num, a.compAdvX === s.countryA ? a.ocAX_den : a.ocBX_den)} ${s.goodY})`,
+                    `${a.compAdvY} imports ${s.goodX} (requires < ${formatShortFrac(a.compAdvY === s.countryA ? a.ocAX_num : a.ocBX_num, a.compAdvY === s.countryA ? a.ocAX_den : a.ocBX_den)} ${s.goodY})`,
+                    `Valid Range: ${a.minOCX.toFixed(2)} < Price of 1 ${s.goodX} < ${a.maxOCX.toFixed(2)} ${s.goodY}`
+                ],
+                intuition: `${a.compAdvX} won't sell ${s.goodX} for less than its own production cost (${a.minOCX.toFixed(2)} ${s.goodY}), and ${a.compAdvY} won't pay more than it costs to make ${s.goodX} at home (${a.maxOCX.toFixed(2)} ${s.goodY}). Trading at ${parseFloat(midTOT.toFixed(2))} lets both consume outside their PPF!`
+            });
+
+            return questions;
+        }
+
+        function deduplicateOptions(opts, goodName) {
+            const seen = new Set();
+            const result = [];
+            let fallbackCounter = 3;
+            for (const o of opts) {
+                let label = o.text;
+                while (seen.has(label)) {
+                    label = `${fallbackCounter} units of ${goodName}`;
+                    fallbackCounter += 2;
+                }
+                seen.add(label);
+                result.push({ text: label, isCorrect: o.isCorrect });
+            }
+            return shuffleArray(result);
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        /* ============================================================================
+           5. PROCEDURAL SCENARIO GENERATOR (Guaranteed Non-Trivial Ratios)
+           ============================================================================ */
+        const COUNTRY_PAIRS = [
+            ['Valoria', 'Meridia'], ['Atlantica', 'Pacifica'], ['Nordic', 'Solis'],
+            ['Corinth', 'Sparta'], ['Orleans', 'Lyons'], ['Kanto', 'Kansai'],
+            ['Bavaria', 'Saxony'], ['Andes', 'Pampas'], ['Cascadia', 'Appalachia']
+        ];
+
+        const GOOD_PAIRS = [
+            ['Solar Panels', 'Lithium', 'units/day'],
+            ['Electric Vehicles', 'Copper', 'units/week'],
+            ['Pharmaceuticals', 'Olives', 'crates/shift'],
+            ['Jet Engines', 'Bananas', 'batches/mo'],
+            ['Smartphones', 'Rubber', 'units/100h'],
+            ['AI Servers', 'Timber', 'racks/day'],
+            ['Steel Beams', 'Dairy', 'tons/worker']
+        ];
+
+        const INPUT_GOOD_PAIRS = [
+            ['Drones', 'Textiles', 'hours/unit'],
+            ['Satellites', 'Grain', 'worker-days/unit'],
+            ['Batteries', 'Cotton', 'hours/batch'],
+            ['Medical Scanners', 'Coffee', 'labor-hours/unit']
+        ];
+
+        function generateRandomScenario(switchToIt = true) {
+            const isOutput = Math.random() < 0.55;
+            const countries = COUNTRY_PAIRS[Math.floor(Math.random() * COUNTRY_PAIRS.length)];
+            const goods = isOutput
+                ? GOOD_PAIRS[Math.floor(Math.random() * GOOD_PAIRS.length)]
+                : INPUT_GOOD_PAIRS[Math.floor(Math.random() * INPUT_GOOD_PAIRS.length)];
+
+            // Pick clean integers that guarantee distinct opportunity costs (valAX * valBY !== valAY * valBX)
+            const niceNumbers = [4, 5, 6, 8, 9, 10, 12, 15, 16, 18, 20, 24, 25, 30, 36, 40];
+            let valAX, valAY, valBX, valBY;
+            let attempts = 0;
+
+            do {
+                valAX = niceNumbers[Math.floor(Math.random() * niceNumbers.length)];
+                valAY = niceNumbers[Math.floor(Math.random() * niceNumbers.length)];
+                valBX = niceNumbers[Math.floor(Math.random() * niceNumbers.length)];
+                valBY = niceNumbers[Math.floor(Math.random() * niceNumbers.length)];
+                attempts++;
+            } while (
+                (valAX * valBY === valAY * valBX || valAX === valAY || valBX === valBY) &&
+                attempts < 100
+            );
+
+            const diffs = ['beginner', 'intermediate', 'advanced'];
+            const chosenDiff = state.difficultyFilter === 'all'
+                ? diffs[Math.floor(Math.random() * diffs.length)]
+                : state.difficultyFilter;
+
+            const newScenario = {
+                id: 'GEN-' + Math.floor(100 + Math.random() * 900),
+                difficulty: chosenDiff,
+                type: isOutput ? 'output' : 'input',
+                title: `${countries[0]} vs. ${countries[1]}: ${goods[0]} & ${goods[1]}`,
+                description: isOutput
+                    ? `Procedurally generated scenario showing maximum output of ${goods[0]} or ${goods[1]} produced per resource unit.`
+                    : `Procedurally generated scenario showing resource inputs (${goods[2]}) required to produce 1 unit of ${goods[0]} or ${goods[1]}.`,
+                countryA: countries[0],
+                countryB: countries[1],
+                goodX: goods[0],
+                goodY: goods[1],
+                unitLabel: goods[2],
+                valAX, valAY, valBX, valBY
+            };
+
+            state.scenarios.unshift(newScenario);
+            if (switchToIt) {
+                state.currentScenarioIndex = 0;
+                loadScenario(0);
+            }
+        }
+
+        /* ============================================================================
+           6. QUIZ UI RENDERING & INTERACTION LOGIC
+           ============================================================================ */
+        function getFilteredScenarios() {
+            if (state.difficultyFilter === 'all') return state.scenarios;
+            const filtered = state.scenarios.filter(s => s.difficulty === state.difficultyFilter);
+            return filtered.length > 0 ? filtered : state.scenarios;
+        }
+
+        function setDifficulty(diff) {
+            state.difficultyFilter = diff;
+            document.querySelectorAll('.diff-btn').forEach(btn => {
+                if (btn.dataset.diff === diff) {
+                    btn.className = 'diff-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white transition';
+                } else {
+                    btn.className = 'diff-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+                }
+            });
+            state.currentScenarioIndex = 0;
+            loadScenario(0);
+        }
+
+        function loadScenario(index) {
+            const list = getFilteredScenarios();
+            state.currentScenarioIndex = ((index % list.length) + list.length) % list.length;
+            const scenario = list[state.currentScenarioIndex];
+
+            state.questionsForCurrentScenario = buildQuestionsForScenario(scenario);
+            state.currentStepIndex = 0;
+            state.answeredCurrentStep = false;
+            state.selectedOptionIndex = null;
+
+            // Update Scenario Card DOM
+            const isOutput = scenario.type === 'output';
+            const badge = document.getElementById('scenario-badge');
+            badge.textContent = isOutput ? 'Output Problem (OOO)' : 'Input Problem (IOU)';
+            badge.className = isOutput
+                ? 'px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider bg-teal-500/20 text-teal-300 border border-teal-500/30'
+                : 'px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/30';
+
+            document.getElementById('scenario-id-label').textContent = `${scenario.id} (${state.currentScenarioIndex + 1}/${list.length})`;
+            document.getElementById('scenario-title').textContent = scenario.title;
+            document.getElementById('scenario-desc').textContent = scenario.description;
+
+            document.getElementById('table-metric-label').textContent = isOutput
+                ? `Output Produced (${scenario.unitLabel})`
+                : `Resources Required (${scenario.unitLabel})`;
+            const hintPill = document.getElementById('table-hint-pill');
+            hintPill.textContent = isOutput ? 'Higher = More Productive' : 'Lower = More Efficient';
+            hintPill.className = isOutput
+                ? 'text-[11px] font-mono text-teal-700 bg-teal-50 px-2 py-0.5 rounded border border-teal-200'
+                : 'text-[11px] font-mono text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200';
+
+            document.getElementById('th-good-x').textContent = scenario.goodX;
+            document.getElementById('th-good-y').textContent = scenario.goodY;
+            document.getElementById('td-country-a').textContent = scenario.countryA;
+            document.getElementById('td-country-b').textContent = scenario.countryB;
+            document.getElementById('td-ax').textContent = scenario.valAX;
+            document.getElementById('td-ay').textContent = scenario.valAY;
+            document.getElementById('td-bx').textContent = scenario.valBX;
+            document.getElementById('td-by').textContent = scenario.valBY;
+
+            document.getElementById('legend-a').textContent = `${scenario.countryA} PPF`;
+            document.getElementById('legend-b').textContent = `${scenario.countryB} PPF`;
+
+            drawQuizMiniPPF(scenario);
+            renderCurrentQuestion();
+        }
+
+        function prevScenario() {
+            loadScenario(state.currentScenarioIndex - 1);
+        }
+
+        function nextScenario() {
+            loadScenario(state.currentScenarioIndex + 1);
+        }
+
+        function renderCurrentQuestion() {
+            const list = getFilteredScenarios();
+            const scenario = list[state.currentScenarioIndex];
+            const q = state.questionsForCurrentScenario[state.currentStepIndex];
+
+            state.answeredCurrentStep = false;
+            state.selectedOptionIndex = null;
+
+            document.getElementById('step-pill').textContent = `Step ${state.currentStepIndex + 1} of ${state.questionsForCurrentScenario.length}`;
+            document.getElementById('question-category-tag').textContent = q.category;
+            document.getElementById('question-text').textContent = q.prompt;
+
+            // Step Dots
+            const dotsEl = document.getElementById('step-dots');
+            dotsEl.innerHTML = state.questionsForCurrentScenario.map((_, idx) => {
+                let color = 'bg-slate-200';
+                if (idx < state.currentStepIndex) color = 'bg-teal-500';
+                else if (idx === state.currentStepIndex) color = 'bg-slate-900 ring-2 ring-teal-400/50';
+                return `<span class="w-2.5 h-2.5 rounded-full transition-all ${color}"></span>`;
+            }).join('');
+
+            // Render Options
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = q.options.map((opt, idx) => `
+                <button onclick="selectOption(${idx})" id="opt-btn-${idx}"
+                    class="w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-teal-500 hover:bg-teal-50/40 transition-all flex items-center gap-3.5 group">
+                    <span class="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-teal-600 group-hover:text-white font-mono text-xs font-bold text-slate-600 flex items-center justify-center shrink-0 transition">
+                        ${idx + 1}
+                    </span>
+                    <span class="text-sm sm:text-base font-medium text-slate-800">${opt.text}</span>
+                </button>
+            `).join('');
+
+            // Hide Feedback Panel
+            document.getElementById('feedback-panel').classList.add('hidden');
+        }
+
+        function selectOption(optionIndex) {
+            if (state.answeredCurrentStep) return;
+            state.answeredCurrentStep = true;
+            state.selectedOptionIndex = optionIndex;
+
+            const list = getFilteredScenarios();
+            const scenario = list[state.currentScenarioIndex];
+            const analysis = analyzeScenario(scenario);
+            const q = state.questionsForCurrentScenario[state.currentStepIndex];
+            const chosen = q.options[optionIndex];
+            const isCorrect = chosen.isCorrect;
+
+            // Update Stats
+            state.stats.totalAnswered++;
+            if (isCorrect) {
+                state.stats.totalCorrect++;
+                state.stats.streak++;
+            } else {
+                state.stats.streak = 0;
+            }
+
+            if (q.isTOT) {
+                state.stats.totAnswered++;
+                if (isCorrect) state.stats.totCorrect++;
+            } else if (scenario.type === 'output') {
+                state.stats.outputAnswered++;
+                if (isCorrect) state.stats.outputCorrect++;
+            } else {
+                state.stats.inputAnswered++;
+                if (isCorrect) state.stats.inputCorrect++;
+            }
+            updateStatsUI();
+
+            // Style Option Buttons
+            q.options.forEach((opt, idx) => {
+                const btn = document.getElementById(`opt-btn-${idx}`);
+                btn.disabled = true;
+                if (opt.isCorrect) {
+                    btn.className = 'w-full text-left p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50/80 flex items-center gap-3.5 shadow-sm';
+                    btn.querySelector('span:first-child').className = 'w-7 h-7 rounded-lg bg-emerald-600 text-white font-mono text-xs font-bold flex items-center justify-center shrink-0';
+                    btn.querySelector('span:first-child').textContent = '✓';
+                } else if (idx === optionIndex && !isCorrect) {
+                    btn.className = 'w-full text-left p-4 rounded-xl border-2 border-rose-400 bg-rose-50/80 flex items-center gap-3.5';
+                    btn.querySelector('span:first-child').className = 'w-7 h-7 rounded-lg bg-rose-600 text-white font-mono text-xs font-bold flex items-center justify-center shrink-0';
+                    btn.querySelector('span:first-child').textContent = '✕';
+                } else {
+                    btn.className = 'w-full text-left p-4 rounded-xl border border-slate-200 bg-slate-50/60 opacity-60 flex items-center gap-3.5';
+                }
+            });
+
+            // Populate & Show Feedback Panel
+            const panel = document.getElementById('feedback-panel');
+            const icon = document.getElementById('feedback-icon');
+            const heading = document.getElementById('feedback-heading');
+            const summary = document.getElementById('feedback-summary');
+
+            if (isCorrect) {
+                panel.className = 'mt-6 rounded-2xl border border-emerald-200 bg-emerald-50/50 p-5 animate-fade-up';
+                icon.className = 'w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5 font-bold text-base';
+                icon.textContent = '✓';
+                heading.className = 'font-bold text-base text-emerald-900';
+                heading.textContent = state.stats.streak >= 3 ? `Correct! (${state.stats.streak} in a row 🔥)` : 'Correct! Well reasoned.';
+                summary.className = 'text-sm mt-0.5 text-emerald-800';
+                summary.textContent = `You accurately identified the economic trade-off for ${scenario.countryA} and ${scenario.countryB}.`;
+            } else {
+                const rightOpt = q.options.find(o => o.isCorrect);
+                panel.className = 'mt-6 rounded-2xl border border-rose-200 bg-rose-50/50 p-5 animate-fade-up';
+                icon.className = 'w-8 h-8 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 mt-0.5 font-bold text-base';
+                icon.textContent = '!';
+                heading.className = 'font-bold text-base text-rose-900';
+                heading.textContent = 'Not quite—let’s inspect the opportunity cost';
+                summary.className = 'text-sm mt-0.5 text-rose-800';
+                summary.innerHTML = `Correct answer: <strong>${rightOpt.text}</strong>`;
+            }
+
+            // Math Breakdown
+            document.getElementById('feedback-math').innerHTML = q.mathLines
+                .map(line => `<div class="flex items-center gap-2"><span class="text-teal-600">→</span><span>${line}</span></div>`)
+                .join('');
+
+            // Visual Opportunity Cost Bars
+            const maxOC = Math.max(analysis.ocAX, analysis.ocBX, 0.1);
+            const pctA = Math.min(100, Math.round((analysis.ocAX / maxOC) * 100));
+            const pctB = Math.min(100, Math.round((analysis.ocBX / maxOC) * 100));
+            const aWinsX = analysis.ocAX < analysis.ocBX;
+
+            document.getElementById('feedback-bars').innerHTML = `
+                <div>
+                    <div class="flex justify-between mb-1">
+                        <span class="font-semibold text-slate-700">${scenario.countryA} Cost of 1 ${scenario.goodX} ${aWinsX ? '<span class="text-emerald-600 font-bold">(Lowest → Comp. Adv!)</span>' : ''}</span>
+                        <span class="font-mono font-bold text-teal-700">${formatRatio(analysis.ocAX_num, analysis.ocAX_den)} ${scenario.goodY}</span>
+                    </div>
+                    <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                        <div class="bg-teal-500 h-full rounded-full" style="width: ${pctA}%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between mb-1">
+                        <span class="font-semibold text-slate-700">${scenario.countryB} Cost of 1 ${scenario.goodX} ${!aWinsX ? '<span class="text-emerald-600 font-bold">(Lowest → Comp. Adv!)</span>' : ''}</span>
+                        <span class="font-mono font-bold text-amber-700">${formatRatio(analysis.ocBX_num, analysis.ocBX_den)} ${scenario.goodY}</span>
+                    </div>
+                    <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                        <div class="bg-amber-500 h-full rounded-full" style="width: ${pctB}%"></div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('feedback-intuition').textContent = q.intuition;
+
+            const isLastStep = state.currentStepIndex === state.questionsForCurrentScenario.length - 1;
+            document.getElementById('next-btn-label').textContent = isLastStep ? 'Next Scenario' : 'Next Step';
+
+            panel.classList.remove('hidden');
+        }
+
+        function advanceQuestion() {
+            if (state.currentStepIndex < state.questionsForCurrentScenario.length - 1) {
+                state.currentStepIndex++;
+                renderCurrentQuestion();
+            } else {
+                nextScenario();
+            }
+        }
+
+        function updateStatsUI() {
+            const { totalAnswered, totalCorrect, streak, outputAnswered, outputCorrect, inputAnswered, inputCorrect, totAnswered, totCorrect } = state.stats;
+            const acc = totalAnswered === 0 ? 0 : Math.round((totalCorrect / totalAnswered) * 100);
+
+            document.getElementById('header-accuracy').textContent = `${acc}%`;
+            document.getElementById('header-fraction').textContent = `(${totalCorrect}/${totalAnswered})`;
+            document.getElementById('header-streak').textContent = streak;
+
+            document.getElementById('mobile-accuracy').textContent = `${acc}%`;
+            document.getElementById('mobile-streak').textContent = `${streak} 🔥`;
+            document.getElementById('mobile-solved').textContent = totalAnswered;
+
+            const outPct = outputAnswered === 0 ? 0 : Math.round((outputCorrect / outputAnswered) * 100);
+            document.getElementById('stat-output-text').textContent = `${outputCorrect}/${outputAnswered}`;
+            document.getElementById('stat-output-bar').style.width = `${outPct}%`;
+
+            const inPct = inputAnswered === 0 ? 0 : Math.round((inputCorrect / inputAnswered) * 100);
+            document.getElementById('stat-input-text').textContent = `${inputCorrect}/${inputAnswered}`;
+            document.getElementById('stat-input-bar').style.width = `${inPct}%`;
+
+            const totPct = totAnswered === 0 ? 0 : Math.round((totCorrect / totAnswered) * 100);
+            document.getElementById('stat-tot-text').textContent = `${totCorrect}/${totAnswered}`;
+            document.getElementById('stat-tot-bar').style.width = `${totPct}%`;
+        }
+
+        function resetProgress() {
+            state.stats = {
+                totalAnswered: 0, totalCorrect: 0, streak: 0,
+                outputAnswered: 0, outputCorrect: 0,
+                inputAnswered: 0, inputCorrect: 0,
+                totAnswered: 0, totCorrect: 0
+            };
+            updateStatsUI();
+        }
+
+        /* ============================================================================
+           7. MINI PPF CANVAS RENDERER (QUIZ VIEW)
+           ============================================================================ */
+        function drawQuizMiniPPF(scenario) {
+            const canvas = document.getElementById('quiz-ppf-canvas');
+            if (!canvas) return;
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+            const w = rect.width;
+            const h = rect.height;
+
+            ctx.clearRect(0, 0, w, h);
+
+            const analysis = analyzeScenario(scenario);
+            const padLeft = 36;
+            const padBottom = 26;
+            const padTop = 16;
+            const padRight = 20;
+
+            const plotW = w - padLeft - padRight;
+            const plotH = h - padTop - padBottom;
+
+            const maxX = Math.max(analysis.maxNormAX, analysis.maxNormBX) * 1.15;
+            const maxY = Math.max(analysis.maxNormAY, analysis.maxNormBY) * 1.15;
+
+            const toPxX = (val) => padLeft + (val / maxX) * plotW;
+            const toPxY = (val) => (h - padBottom) - (val / maxY) * plotH;
+
+            // Grid lines
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1;
+            for (let i = 1; i <= 3; i++) {
+                const gx = padLeft + (plotW * i) / 3;
+                const gy = padTop + (plotH * i) / 3;
+                ctx.beginPath(); ctx.moveTo(gx, padTop); ctx.lineTo(gx, h - padBottom); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(padLeft, gy); ctx.lineTo(w - padRight, gy); ctx.stroke();
+            }
+
+            // Axes
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(padLeft, padTop);
+            ctx.lineTo(padLeft, h - padBottom);
+            ctx.lineTo(w - padRight, h - padBottom);
+            ctx.stroke();
+
+            // Axis Labels
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '10px Inter, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText(scenario.goodX, w - padRight, h - 6);
+            ctx.save();
+            ctx.translate(12, padTop + 4);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText(scenario.goodY, 0, 0);
+            ctx.restore();
+
+            // Country A Line (Teal)
+            ctx.strokeStyle = '#2dd4bf';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(toPxX(0), toPxY(analysis.maxNormAY));
+            ctx.lineTo(toPxX(analysis.maxNormAX), toPxY(0));
+            ctx.stroke();
+
+            // Country B Line (Amber)
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(toPxX(0), toPxY(analysis.maxNormBY));
+            ctx.lineTo(toPxX(analysis.maxNormBX), toPxY(0));
+            ctx.stroke();
+
+            // Endpoints dots
+            [[0, analysis.maxNormAY, '#2dd4bf'], [analysis.maxNormAX, 0, '#2dd4bf'],
+             [0, analysis.maxNormBY, '#fbbf24'], [analysis.maxNormBX, 0, '#fbbf24']].forEach(([x, y, col]) => {
+                ctx.fillStyle = col;
+                ctx.beginPath();
+                ctx.arc(toPxX(x), toPxY(y), 3.5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        /* ============================================================================
+           8. INTERACTIVE PPF & TRADE SANDBOX LOGIC
+           ============================================================================ */
+        function loadCurrentScenarioIntoSandbox() {
+            const list = getFilteredScenarios();
+            const s = list[state.currentScenarioIndex];
+            const analysis = analyzeScenario(s);
+
+            state.sandbox.countryA = s.countryA;
+            state.sandbox.countryB = s.countryB;
+            state.sandbox.goodX = s.goodX;
+            state.sandbox.goodY = s.goodY;
+
+            // Convert to normalized output capacities without clamping values like 1 or 2 up to 5
+            state.sandbox.ax = Math.max(1, Math.round(analysis.maxNormAX));
+            state.sandbox.ay = Math.max(1, Math.round(analysis.maxNormAY));
+            state.sandbox.bx = Math.max(1, Math.round(analysis.maxNormBX));
+            state.sandbox.by = Math.max(1, Math.round(analysis.maxNormBY));
+
+            const maxCapacity = Math.max(100, state.sandbox.ax, state.sandbox.ay, state.sandbox.bx, state.sandbox.by);
+            ['sb-slider-ax', 'sb-slider-ay', 'sb-slider-bx', 'sb-slider-by'].forEach(id => {
+                document.getElementById(id).max = maxCapacity;
+            });
+
+            document.getElementById('sb-slider-ax').value = state.sandbox.ax;
+            document.getElementById('sb-slider-ay').value = state.sandbox.ay;
+            document.getElementById('sb-slider-bx').value = state.sandbox.bx;
+            document.getElementById('sb-slider-by').value = state.sandbox.by;
+
+            // Dynamically scale Terms of Trade slider bounds to accommodate steep ratios (e.g., 1 Aircraft = 6 Avocados)
+            const totSlider = document.getElementById('sb-slider-tot');
+            const dynamicMaxTOT = Math.max(5.0, Math.ceil(analysis.maxOCX * 1.5));
+            const dynamicMinTOT = Math.min(0.05, +(analysis.minOCX * 0.25).toFixed(2));
+            totSlider.min = Math.max(0.01, dynamicMinTOT);
+            totSlider.max = dynamicMaxTOT;
+
+            const midTOT = +((analysis.minOCX + analysis.maxOCX) / 2).toFixed(2);
+            totSlider.value = Math.min(dynamicMaxTOT, Math.max(parseFloat(totSlider.min), midTOT));
+
+            switchMode('sandbox');
+        }
+
+        function setSandboxPreset(type) {
+            if (type === 'classic') {
+                state.sandbox.countryA = 'Northland';
+                state.sandbox.countryB = 'Southland';
+                state.sandbox.goodX = 'Wheat';
+                state.sandbox.goodY = 'Cloth';
+                document.getElementById('sb-slider-ax').value = 40;
+                document.getElementById('sb-slider-ay').value = 20;
+                document.getElementById('sb-slider-bx').value = 20;
+                document.getElementById('sb-slider-by').value = 40;
+                document.getElementById('sb-slider-tot').value = 1.0;
+            } else {
+                state.sandbox.countryA = 'TechGiant';
+                state.sandbox.countryB = 'AgroLand';
+                state.sandbox.goodX = 'Microchips';
+                state.sandbox.goodY = 'Grain';
+                document.getElementById('sb-slider-ax').value = 80;
+                document.getElementById('sb-slider-ay').value = 60;
+                document.getElementById('sb-slider-bx').value = 20;
+                document.getElementById('sb-slider-by').value = 50;
+                document.getElementById('sb-slider-tot').value = 1.5;
+            }
+            updateSandbox();
+        }
+
+        function updateSandbox() {
+            const ax = parseFloat(document.getElementById('sb-slider-ax').value);
+            const ay = parseFloat(document.getElementById('sb-slider-ay').value);
+            const bx = parseFloat(document.getElementById('sb-slider-bx').value);
+            const by = parseFloat(document.getElementById('sb-slider-by').value);
+            const tot = parseFloat(document.getElementById('sb-slider-tot').value); // Price of 1 X in units of Y
+
+            state.sandbox.ax = ax;
+            state.sandbox.ay = ay;
+            state.sandbox.bx = bx;
+            state.sandbox.by = by;
+            state.sandbox.tot = tot;
+
+            // Labels
+            document.getElementById('sb-name-a').textContent = state.sandbox.countryA;
+            document.getElementById('sb-name-b').textContent = state.sandbox.countryB;
+            document.getElementById('chart-title-a').textContent = state.sandbox.countryA;
+            document.getElementById('chart-title-b').textContent = state.sandbox.countryB;
+
+            document.querySelectorAll('.sb-label-x').forEach(el => el.textContent = state.sandbox.goodX);
+            document.querySelectorAll('.sb-label-y').forEach(el => el.textContent = state.sandbox.goodY);
+
+            document.getElementById('sb-val-ax').textContent = ax;
+            document.getElementById('sb-val-ay').textContent = ay;
+            document.getElementById('sb-val-bx').textContent = bx;
+            document.getElementById('sb-val-by').textContent = by;
+            document.getElementById('sb-tot-val').textContent = tot.toFixed(2);
+
+            // Opportunity costs of 1 X
+            const ocA = ay / ax;
+            const ocB = by / bx;
+
+            document.getElementById('sb-oc-a').textContent = `1 ${state.sandbox.goodX} = ${ocA.toFixed(2)} ${state.sandbox.goodY}`;
+            document.getElementById('sb-oc-b').textContent = `1 ${state.sandbox.goodX} = ${ocB.toFixed(2)} ${state.sandbox.goodY}`;
+
+            const minOC = Math.min(ocA, ocB);
+            const maxOC = Math.max(ocA, ocB);
+            document.getElementById('sb-min-oc').textContent = `Min OC: ${minOC.toFixed(2)}`;
+            document.getElementById('sb-max-oc').textContent = `Max OC: ${maxOC.toFixed(2)}`;
+
+            // Determine Specialization
+            let aSpec = 'Equal OC';
+            let bSpec = 'Equal OC';
+            let cpfA_X = ax, cpfA_Y = ay;
+            let cpfB_X = bx, cpfB_Y = by;
+
+            if (ocA < ocB) {
+                aSpec = `Specializes in ${state.sandbox.goodX}`;
+                bSpec = `Specializes in ${state.sandbox.goodY}`;
+                // Country A produces ax of X, can trade all for ax * tot of Y
+                cpfA_X = ax;
+                cpfA_Y = ax * tot;
+                // Country B produces by of Y, can trade all for by / tot of X
+                cpfB_X = by / tot;
+                cpfB_Y = by;
+            } else if (ocB < ocA) {
+                aSpec = `Specializes in ${state.sandbox.goodY}`;
+                bSpec = `Specializes in ${state.sandbox.goodX}`;
+                // Country A produces ay of Y, trades for ay / tot of X
+                cpfA_X = ay / tot;
+                cpfA_Y = ay;
+                // Country B produces bx of X, trades for bx * tot of Y
+                cpfB_X = bx;
+                cpfB_Y = bx * tot;
+            }
+
+            document.getElementById('chart-spec-a').textContent = aSpec;
+            document.getElementById('chart-spec-b').textContent = bSpec;
+
+            // Terms of trade validity status
+            const statusEl = document.getElementById('sb-tot-status');
+            const analysisEl = document.getElementById('sb-analysis-box');
+
+            if (Math.abs(ocA - ocB) < 0.001) {
+                statusEl.textContent = 'Identical Opp. Costs';
+                statusEl.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-700 text-slate-300';
+                analysisEl.innerHTML = `Both countries have identical opportunity costs (${ocA.toFixed(2)}). Neither country has a comparative advantage, so trade creates zero surplus.`;
+            } else if (tot > minOC && tot < maxOC) {
+                statusEl.textContent = 'Mutually Beneficial ✓';
+                statusEl.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                const exporterX = ocA < ocB ? state.sandbox.countryA : state.sandbox.countryB;
+                const exporterY = ocA < ocB ? state.sandbox.countryB : state.sandbox.countryA;
+                analysisEl.innerHTML = `
+                    <strong class="text-emerald-400">Win-Win Trade!</strong> Because <span class="font-mono text-amber-300">${tot.toFixed(2)}</span> lies strictly between ${minOC.toFixed(2)} and ${maxOC.toFixed(2)}:
+                    <br>• <strong>${exporterX}</strong> sells ${state.sandbox.goodX} for <em>more</em> ${state.sandbox.goodY} than it could make domestically.
+                    <br>• <strong>${exporterY}</strong> buys ${state.sandbox.goodX} for <em>less</em> ${state.sandbox.goodY} than its domestic opportunity cost.
+                `;
+            } else {
+                statusEl.textContent = 'One-Sided / No Trade ✕';
+                statusEl.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40';
+                const disadvantaged = tot <= minOC
+                    ? (ocA < ocB ? state.sandbox.countryA : state.sandbox.countryB)
+                    : (ocA < ocB ? state.sandbox.countryB : state.sandbox.countryA);
+                analysisEl.innerHTML = `
+                    <strong class="text-rose-400">Trade Breakdown:</strong> At <span class="font-mono text-amber-300">${tot.toFixed(2)}</span>, <strong>${disadvantaged}</strong> is worse off trading than producing at home (its dashed CPF falls <em>inside</em> its domestic PPF!).
+                `;
+            }
+
+            // Render both PPF/CPF Charts
+            const sharedMaxX = Math.max(ax, bx, cpfA_X, cpfB_X) * 1.12;
+            const sharedMaxY = Math.max(ay, by, cpfA_Y, cpfB_Y) * 1.12;
+
+            drawSandboxChart('sb-canvas-a', ax, ay, cpfA_X, cpfA_Y, '#2dd4bf', sharedMaxX, sharedMaxY);
+            drawSandboxChart('sb-canvas-b', bx, by, cpfB_X, cpfB_Y, '#fbbf24', sharedMaxX, sharedMaxY);
+
+            // World Gains Calculation (comparing 50/50 autarky split vs full specialization)
+            const autarkyX = (ax * 0.5) + (bx * 0.5);
+            const autarkyY = (ay * 0.5) + (by * 0.5);
+            const specX = ocA <= ocB ? ax : bx;
+            const specY = ocA <= ocB ? by : ay;
+            const diffX = +(specX - autarkyX).toFixed(1);
+            const diffY = +(specY - autarkyY).toFixed(1);
+
+            document.getElementById('sb-world-gains').innerHTML = `
+                <div class="bg-white p-3 rounded-lg border border-slate-200">
+                    <div class="text-slate-400 font-medium">No-Trade World (50/50)</div>
+                    <div class="font-mono font-bold text-slate-800 mt-0.5">${autarkyX.toFixed(1)} ${state.sandbox.goodX}, ${autarkyY.toFixed(1)} ${state.sandbox.goodY}</div>
+                </div>
+                <div class="bg-white p-3 rounded-lg border border-slate-200">
+                    <div class="text-slate-400 font-medium">Specialized World Output</div>
+                    <div class="font-mono font-bold text-teal-700 mt-0.5">${specX.toFixed(1)} ${state.sandbox.goodX}, ${specY.toFixed(1)} ${state.sandbox.goodY}</div>
+                </div>
+                <div class="bg-emerald-50 p-3 rounded-lg border border-emerald-200">
+                    <div class="text-emerald-800 font-semibold">Net World Surplus</div>
+                    <div class="font-mono font-bold text-emerald-700 mt-0.5">
+                        ${diffX >= 0 ? '+' : ''}${diffX} ${state.sandbox.goodX}, ${diffY >= 0 ? '+' : ''}${diffY} ${state.sandbox.goodY}
+                    </div>
+                </div>
+            `;
+        }
+
+        function drawSandboxChart(canvasId, ppfX, ppfY, cpfX, cpfY, color, maxX, maxY) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+            const w = rect.width;
+            const h = rect.height;
+            ctx.clearRect(0, 0, w, h);
+
+            const padL = 38, padB = 28, padT = 16, padR = 16;
+            const plotW = w - padL - padR;
+            const plotH = h - padT - padB;
+
+            const toX = (v) => padL + (v / maxX) * plotW;
+            const toY = (v) => (h - padB) - (v / maxY) * plotH;
+
+            // Grid
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1;
+            for (let i = 1; i <= 4; i++) {
+                const gx = padL + (plotW * i) / 4;
+                const gy = padT + (plotH * i) / 4;
+                ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, h - padB); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(w - padR, gy); ctx.stroke();
+            }
+
+            // Axes
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(padL, padT);
+            ctx.lineTo(padL, h - padB);
+            ctx.lineTo(w - padR, h - padB);
+            ctx.stroke();
+
+            // Shaded Trade Gain Triangle between PPF and CPF
+            ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
+            ctx.beginPath();
+            ctx.moveTo(toX(0), toY(ppfY));
+            ctx.lineTo(toX(ppfX), toY(0));
+            ctx.lineTo(toX(cpfX), toY(0));
+            ctx.lineTo(toX(0), toY(cpfY));
+            ctx.closePath();
+            ctx.fill();
+
+            // Domestic PPF (Solid)
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.moveTo(toX(0), toY(ppfY));
+            ctx.lineTo(toX(ppfX), toY(0));
+            ctx.stroke();
+
+            // Post-Trade CPF (Dashed Emerald)
+            ctx.strokeStyle = '#34d399';
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            ctx.moveTo(toX(0), toY(cpfY));
+            ctx.lineTo(toX(cpfX), toY(0));
+            ctx.stroke();
+            // Numeric Intercept Labels (format cleanly for small values without rounding to 0)
+            const fmtAxisVal = (v) => Number.isInteger(v) ? v.toString() : parseFloat(v.toFixed(1)).toString();
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '10px JetBrains Mono, monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText(fmtAxisVal(ppfY), padL - 5, toY(ppfY) + 3);
+            if (Math.abs(cpfY - ppfY) > 0.2) {
+                ctx.fillStyle = '#34d399';
+                ctx.fillText(fmtAxisVal(cpfY), padL - 5, toY(cpfY) + 3);
+            }
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillText(fmtAxisVal(ppfX), toX(ppfX), h - padB + 13);
+            if (Math.abs(cpfX - ppfX) > 0.2) {
+                ctx.fillStyle = '#34d399';
+                ctx.fillText(fmtAxisVal(cpfX), toX(cpfX), h - padB + 23);
+            }
+        }
+
+        /* ============================================================================
+           9. NAVIGATION, MODALS & KEYBOARD SHORTCUTS
+           ============================================================================ */
+        function switchMode(mode) {
+            state.mode = mode;
+            const quizView = document.getElementById('view-quiz');
+            const sandboxView = document.getElementById('view-sandbox');
+            const tabQuiz = document.getElementById('tab-quiz');
+            const tabSandbox = document.getElementById('tab-sandbox');
+
+            if (mode === 'quiz') {
+                quizView.classList.remove('hidden');
+                sandboxView.classList.add('hidden');
+                tabQuiz.className = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 bg-teal-600 text-white shadow-sm';
+                tabSandbox.className = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-300 hover:text-white';
+                const list = getFilteredScenarios();
+                drawQuizMiniPPF(list[state.currentScenarioIndex]);
+            } else {
+                quizView.classList.add('hidden');
+                sandboxView.classList.remove('hidden');
+                tabSandbox.className = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 bg-teal-600 text-white shadow-sm';
+                tabQuiz.className = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-300 hover:text-white';
+                updateSandbox();
+            }
+        }
+
+        function openCheatSheet() {
+            const modal = document.getElementById('cheatsheet-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCheatSheet() {
+            const modal = document.getElementById('cheatsheet-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Keyboard shortcuts: 1-4 to select answer, Enter for next step
+        document.addEventListener('keydown', (e) => {
+            if (state.mode !== 'quiz') return;
+            if (!document.getElementById('cheatsheet-modal').classList.contains('hidden')) {
+                if (e.key === 'Escape') closeCheatSheet();
+                return;
+            }
+
+            if (['1', '2', '3', '4'].includes(e.key) && !state.answeredCurrentStep) {
+                const idx = parseInt(e.key, 10) - 1;
+                selectOption(idx);
+            } else if (e.key === 'Enter' && state.answeredCurrentStep) {
+                e.preventDefault();
+                advanceQuestion();
+            }
+        });
+
+        // Responsive Canvas Redraw on Window Resize
+        window.addEventListener('resize', () => {
+            if (state.mode === 'quiz') {
+                const list = getFilteredScenarios();
+                drawQuizMiniPPF(list[state.currentScenarioIndex]);
+            } else {
+                updateSandbox();
+            }
+        });
+
+        // Initialize App on Load
+        window.onload = function() {
+            loadScenario(0);
+            updateSandbox();
+        };
+    </script>
+</body>
+</html>
